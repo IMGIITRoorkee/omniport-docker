@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# Requests per second and burst allowed to one client IP
+INTRANET_RATE=50
+INTRANET_BURST=100
+INTERNET_RATE=16
+INTERNET_BURST=24
+
 # Enter the NGINX Docker folder
 cd nginx/
 
@@ -41,6 +47,7 @@ if [ $REBUILD == 'Y' -o $REBUILD == 'y' ]; then
     cp stencils/application.conf includes/01-application.conf
     sed -i "s/\[\[side\]\]/intranet/g" includes/01-application.conf
     sed -i "s/\[\[timeout\]\]/${INTRANET_TIMEOUT}/g" includes/01-application.conf
+    sed -i "s/\[\[burst\]\]/${INTRANET_BURST}/g" includes/01-application.conf
     printf "done\n"
 
     printf "Writing intranet http_redirect file... "
@@ -61,6 +68,7 @@ if [ $REBUILD == 'Y' -o $REBUILD == 'y' ]; then
     printf "Writing main intranet .conf file... "
     cp stencils/main.conf 01-intranet.conf
     sed -i "s/\[\[side\]\]/intranet/g" 01-intranet.conf
+    sed -i "s/\[\[rate\]\]/${INTRANET_RATE}/g" 01-intranet.conf
     sed -i "s/\[\[id\]\]/01/g" 01-intranet.conf
     sed -i "s/\[\[redirect\]\]/${REDIRECT_INTRANET}/g" 01-intranet.conf
     sed -i "s/\[\[main_port\]\]/${MAIN_PORT}/g" 01-intranet.conf
@@ -73,6 +81,7 @@ if [ $REBUILD == 'Y' -o $REBUILD == 'y' ]; then
     cp stencils/application.conf includes/02-application.conf
     sed -i "s/\[\[side\]\]/internet/g" includes/02-application.conf
     sed -i "s/\[\[timeout\]\]/${INTERNET_TIMEOUT}/g" includes/02-application.conf
+    sed -i "s/\[\[burst\]\]/${INTERNET_BURST}/g" includes/02-application.conf
     printf "done\n"
 
     printf "Writing Internet http_redirect file... "
@@ -93,6 +102,7 @@ if [ $REBUILD == 'Y' -o $REBUILD == 'y' ]; then
     printf "Writing main Internet .conf file... "
     cp stencils/main.conf 02-internet.conf
     sed -i "s/\[\[side\]\]/internet/g" 02-internet.conf
+    sed -i "s/\[\[rate\]\]/${INTERNET_RATE}/g" 02-internet.conf
     sed -i "s/\[\[id\]\]/02/g" 02-internet.conf
     sed -i "s/\[\[redirect\]\]/${REDIRECT_INTERNET}/g" 02-internet.conf
     sed -i "s/\[\[main_port\]\]/${MAIN_PORT}/g" 02-internet.conf
