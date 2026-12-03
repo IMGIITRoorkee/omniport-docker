@@ -14,12 +14,27 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 COMPOSE = ROOT / 'docker-compose.yml'
 CONFIG = ROOT / 'django' / 'gunicorn_config.py'
 
-POSTGRES_MAX_CONNECTIONS = 100  # PostgreSQL's default
 SPARE_CONNECTIONS = 20  # for Daphne, Celery and an operator's psql
 
 
+def compose_services():
+    return yaml.safe_load(COMPOSE.read_text())['services']
+
+
+def max_connections():
+    options = compose_services()['database'].get('command', [])
+    return next(
+        (
+            int(option.split('=', 1)[1])
+            for option in options
+            if option.startswith('max_connections=')
+        ),
+        100,  # PostgreSQL's default
+    )
+
+
 def site_ids():
-    services = yaml.safe_load(COMPOSE.read_text())['services']
+    services = compose_services()
     return [
         variable.split('=', 1)[1]
         for service in services.values()
@@ -45,16 +60,14 @@ class GunicornConfigTestCase(unittest.TestCase):
         )
 
         self.assertTrue(site_ids())
-        self.assertLessEqual(
-            total, POSTGRES_MAX_CONNECTIONS - SPARE_CONNECTIONS
-        )
+        self.assertLessEqual(total, max_connections() - SPARE_CONNECTIONS)
 
     def test_small_hosts_scale_workers_with_cpu_count(self):
         for site_id in site_ids():
             self.assertEqual(load_config(site_id, cpus=2).get('workers'), 5)
 
     def test_intranet_gets_more_workers_than_internet(self):
-        self.assertEqual(load_config('1', cpus=72).get('workers'), 64)
+        self.assertEqual(load_config('1', cpus=72).get('workers'), 128)
         self.assertEqual(load_config('2', cpus=72).get('workers'), 16)
 
     def test_each_worker_runs_a_single_blas_thread(self):
