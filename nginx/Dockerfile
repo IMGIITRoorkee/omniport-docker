@@ -21,6 +21,11 @@ WORKDIR /etc/nginx
 # Remove the default welcome message by NGINX
 RUN rm -f ./conf.d/default.conf
 
+# The default 1024 connections per worker run out when many users arrive at once
+RUN sed -i -E 's/(worker_connections[[:space:]]+)[0-9]+;/\18192;/' nginx.conf \
+    && sed -i '1i worker_rlimit_nofile 20000;' nginx.conf \
+    && grep -qE 'worker_connections[[:space:]]+8192;' nginx.conf
+
 # Load the configurations from the supplied conf.d directory in its place
 # There should be as many .conf files as the number of sites you want to run
 ADD ./conf.d ./conf.d

@@ -7,6 +7,9 @@ services:
     # Use the PostgreSQL image we made ourselves by running ./scripts/build/postgres.sh
     image: omniport-postgres:latest
 
+    # Must exceed the Gunicorn workers of both sites combined
+    command: ['postgres', '-c', 'max_connections=300']
+
     # No matter what, if the container stops, start it again
     restart: always
 

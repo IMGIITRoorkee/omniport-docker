@@ -8,7 +8,7 @@ site_id = int(os.getenv('SITE_ID', '0'))
 
 # A busy worker holds a database connection, so both sites together must stay
 # below PostgreSQL's max_connections
-max_workers = 64 if site_id == 1 else 16
+max_workers = 128 if site_id == 1 else 16
 
 bind = '0.0.0.0:8000'
 workers = min(multiprocessing.cpu_count() * 2 + 1, max_workers)
