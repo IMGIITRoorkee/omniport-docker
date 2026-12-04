@@ -51,7 +51,18 @@ class NginxBuildScriptTestCase(unittest.TestCase):
         ).read_text()
 
         self.assertIn(f'rate={rate}r/s;', main)
-        self.assertEqual(application.count(f'burst={burst} nodelay;'), 2)
+
+        # Every throttled location, however many there are, uses this burst
+        limits = [
+            line.strip() for line in application.splitlines()
+            if line.strip().startswith('limit_req ')
+        ]
+        self.assertGreaterEqual(len(limits), 2)
+        for limit in limits:
+            self.assertTrue(
+                limit.endswith(f' burst={burst} nodelay;'),
+                limit,
+            )
 
     def test_intranet_limits(self):
         self.assert_limits('01', rate=50, burst=100)
