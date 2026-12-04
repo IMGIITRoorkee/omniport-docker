@@ -12,7 +12,7 @@ max_workers = 128 if site_id == 1 else 16
 
 bind = '0.0.0.0:8000'
 workers = min(multiprocessing.cpu_count() * 2 + 1, max_workers)
-timeout = 500
+timeout = 90
 graceful_timeout = 90
 
 accesslog = f'/web_server_logs/gunicorn_logs/{site_id}-access.log'
