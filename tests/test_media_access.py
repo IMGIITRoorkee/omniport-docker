@@ -14,7 +14,7 @@ ASSETS = (
 
 class MediaAccessTestCase(unittest.TestCase):
 
-    def test_only_notice_files_are_open(self):
+    def test_only_public_files_are_open(self):
         locations = dict(re.findall(
             r'^location (/(?:media|personal)\S*) \{(.*?)^\}',
             ASSETS.read_text(), re.MULTILINE | re.DOTALL,
@@ -27,6 +27,8 @@ class MediaAccessTestCase(unittest.TestCase):
         self.assertEqual(needs_login, {
             '/media': True,
             '/media/noticeboard/': False,
+            '/media/maintainer_site/': False,
+            '/media/kernel/display_pictures/': False,
             '/personal': True,
         })
 
