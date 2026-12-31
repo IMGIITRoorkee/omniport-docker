@@ -1,5 +1,4 @@
-# Ignore the private key
-omniport.key
-
-# Ignore the certificate
-omniport.crt
+# Ignore every key and certificate
+*
+!.gitignore
+!README.md

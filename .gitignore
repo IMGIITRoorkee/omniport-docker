@@ -9,3 +9,6 @@ codebase/
 # Python bytecode
 __pycache__/
 *.py[cod]
+
+# Compose settings that only this host needs
+docker-compose.override.yml
