@@ -35,7 +35,7 @@ jobs:
     - name: Check the include fragments parse
       run: |
         set -eu
-        for fragment in nginx/conf.d/includes/security*.conf; do
+        for fragment in nginx/conf.d/includes/security*.conf nginx/conf.d/includes/frontend.conf; do
           echo "checking ${fragment}"
           cat > /tmp/test.conf <<EOF
         events {}
@@ -48,3 +48,22 @@ jobs:
         EOF
           nginx -t -c /tmp/test.conf
         done
+
+    - name: Check that only notice links carry a preview card
+      run: |
+        set -eu
+        mkdir -p /frontend
+        echo '<title>Omniport</title>' > /frontend/index.html
+        cat > /tmp/preview.conf <<EOF
+        events {}
+        http {
+          server {
+            listen 8080;
+            include $(pwd)/nginx/conf.d/includes/frontend.conf;
+          }
+        }
+        EOF
+        nginx -c /tmp/preview.conf
+        wget -qO- http://127.0.0.1:8080/noticeboard/notice/8 | grep -q 'og:title'
+        wget -qO /tmp/list.html http://127.0.0.1:8080/noticeboard/
+        if grep -q 'og:title' /tmp/list.html; then exit 1; fi
