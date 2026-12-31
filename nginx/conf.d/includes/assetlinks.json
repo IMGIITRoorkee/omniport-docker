@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.img.noticeboard",
+      "sha256_cert_fingerprints": [
+        "EF:7C:2B:79:A7:B4:E0:4C:6C:52:E2:A2:0E:16:82:12:29:5F:13:6D:DA:F8:31:E7:00:3C:61:0C:C2:C2:9E:57"
+      ]
+    }
+  }
+]
