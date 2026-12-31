@@ -1,3 +1,6 @@
 # Ignore the .conf files generated using the stencils
 conf.d/0*.conf
 conf.d/includes/0*.conf
+
+# Ignore the rules that only this host needs
+conf.d/includes/local/
